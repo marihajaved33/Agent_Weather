@@ -1,0 +1,24 @@
+city:
+  name: Lahore
+  latitude: 31.5497
+  longitude: 74.3436
+data:
+  history_months: 36
+  lookback_hours: 96
+  warmup_hours: 48
+report_hour_utc: 5
+github:
+  repo: marihajaved33/Agent_Weather
+store:
+  raw: weather_raw
+  features: weather_features
+  ledger: forecast_ledger
+  ledger_state: forecast_ledger_state
+  call_log: agent_call_log
+  drift_log: drift_log
+  drift_metrics: drift_metrics
+  alerts: alerts
+  reports: weather_reports
+llm:
+  primary: openai/gpt-oss-120b
+  secondary: openai/gpt-oss-20b

@@ -1,0 +1,10 @@
+.venv/
+.venv-1/
+.env
+__pycache__/
+.ipynb_checkpoints/
+data/
+models/
+*.pkl
+*.pt
+.streamlit/secrets.toml
