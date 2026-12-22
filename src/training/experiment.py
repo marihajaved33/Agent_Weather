@@ -5,6 +5,7 @@ from src.training.models import predict
 from src.training.metrics import scores 
 from src.training.statistical import sarimax_scores, SERIES
 from src.config import ROOT
+from src.training.lstm import lstm_features, lstm_rows, run_lstm
 from src.training.baseline import naive_rows
 from src.training.classical import run_classical, wind_rows
 from src.training.data import feature_cols, labelled, load_dataset
@@ -32,7 +33,8 @@ def main(tune=False):
             rows.append({'model': n, 'split': 'test_origins', 'target': t,
                          **scores(y, predict(fitted[(n, t)], sub[feats], 'reg'), 'reg')})
         rows.append({'model': 'naive', 'split': 'test_origins', 'target': t, **scores(y, sub[t], 'reg')})
-    # ---- Day 11: add the LSTM block here ----
+        pred, _ = run_lstm(df, train, val, test, lstm_features(feats))
+    rows += lstm_rows(pred, test)
 
     out = pd.DataFrame(rows)
     out.to_csv(ROOT / 'reports' / 'model_scores.csv', index=False)
