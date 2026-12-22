@@ -1,0 +1,36 @@
+import argparse
+
+import pandas as pd
+
+from src.config import ROOT
+from src.training.baseline import naive_rows
+from src.training.classical import run_classical, wind_rows
+from src.training.data import feature_cols, labelled, load_dataset
+from src.training.models import NAMES
+from src.training.split import time_split
+
+
+def main(tune=False):
+    full = load_dataset()
+    df = labelled(full)
+    feats = feature_cols(df)
+    train, val, test = time_split(df)
+    rows = naive_rows(val, test)
+    r, fitted = run_classical(train, val, test, feats, tune=tune)
+    rows += r
+    for n in NAMES:
+        rows += wind_rows(n, fitted, (('val', val), ('test', test)), feats)
+
+    # ---- Day 10: add the SARIMAX block here ----
+    # ---- Day 11: add the LSTM block here ----
+
+    out = pd.DataFrame(rows)
+    out.to_csv(ROOT / 'reports' / 'model_scores.csv', index=False)
+    test_tbl = out[out['split'] == 'test'].pivot(index='target', columns='model', values='rmse')
+    print('TEST RMSE by model'); print(test_tbl.round(3).to_string())
+    print('models beating naive:'); print((test_tbl.lt(test_tbl['naive'], axis=0)).sum().to_string())
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('--tune', action='store_true')
+    main(ap.parse_args().tune)
