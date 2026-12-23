@@ -8,7 +8,7 @@ scipy>=1.11
 scikit-learn>=1.4
 lightgbm>=4.3
 joblib>=1.3
-hopsworks
+hopsworks==5.2.*
 deltalake
 confluent-kafka
 langgraph>=0.2
