@@ -23,7 +23,7 @@ def main(tune=False):
     rows += r
     for n in NAMES:
         rows += wind_rows(n, fitted, (('val', val), ('test', test)), feats)
-        sar_rows, origins = sarimax_scores(full, test.index.min(), n_origins=60, step=7)
+    sar_rows, origins = sarimax_scores(full, test.index.min(), n_origins=60, step=7)
     rows += sar_rows
     # score every other model on exactly the same origins so the comparison is fair
     sub = test.loc[test.index.isin(origins)]
