@@ -23,7 +23,7 @@ def main(tune=False):
     rows += r
     for n in NAMES:
         rows += wind_rows(n, fitted, (('val', val), ('test', test)), feats)
-        sar_rows, origins = sarimax_scores(full, test.index.min())
+        sar_rows, origins = sarimax_scores(full, test.index.min(), n_origins=60, step=7)
     rows += sar_rows
     # score every other model on exactly the same origins so the comparison is fair
     sub = test.loc[test.index.isin(origins)]
@@ -41,6 +41,9 @@ def main(tune=False):
     test_tbl = out[out['split'] == 'test'].pivot(index='target', columns='model', values='rmse')
     print('TEST RMSE by model'); print(test_tbl.round(3).to_string())
     print('models beating naive:'); print((test_tbl.lt(test_tbl['naive'], axis=0)).sum().to_string())
+    sub_tbl = out[out['split'] == 'test_origins'].pivot(index='target', columns='model', values='rmse')
+    print('TEST RMSE on daily forecast origins (fair comparison with SARIMAX)')
+    print(sub_tbl.round(3).to_string())
 
 
 if __name__ == '__main__':
