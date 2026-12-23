@@ -1,0 +1,10 @@
+metric,candidate,new_val_rmse,current_val_rmse,decision,trigger_type
+aqi,lgbm,19.580272297646616,,promoted (first model),manual
+temperature,ridge,1.7671509264827485,,promoted (first model),manual
+precip,ridge,0.4645800398628455,,promoted (first model),manual
+humidity,lgbm,7.1042512588233455,,promoted (first model),manual
+uv,rf,0.38461886906174303,,promoted (first model),manual
+wind_speed,rf,2.8303014918071976,,promoted (first model),manual
+wind_dir_sin,ridge,0.6918187679800741,,promoted (first model),manual
+wind_dir_cos,rf,0.603392728554399,,promoted (first model),manual
+rain,lgbm,0.2789232045599214,,promoted (first model),manual
