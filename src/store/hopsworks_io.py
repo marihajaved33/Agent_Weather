@@ -82,5 +82,6 @@ def log_rows(name, rows, wait=False):
         return
     df = pd.DataFrame(rows)
     df['ts'] = pd.Timestamp.now(tz='UTC') if 'ts' not in df else pd.to_datetime(df['ts'], utc=True)
-    df['rec_id'] = [uuid.uuid4().hex for _ in range(len(df))]
+    if 'rec_id' not in df:
+        df['rec_id'] = [uuid.uuid4().hex for _ in range(len(df))]
     upsert(name, df, pk=['rec_id'], event_time='ts', wait=wait)
