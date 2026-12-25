@@ -8,6 +8,8 @@ from src.agents import persist
 from src.agents.forecast import forecast_node
 from src.agents.state import AgentState
 from src.config import CFG
+from src.agents.alert import alert_node
+from src.agents.llm import flush_calls
 
 log = logging.getLogger('graph')
 
@@ -27,8 +29,10 @@ def safe(fn):
 def build():
     g = StateGraph(AgentState)
     g.add_node('forecast', safe(forecast_node))
+    g.add_node('alert', safe(alert_node))
     g.add_edge(START, 'forecast')
-    g.add_edge('forecast', END)
+    g.add_edge('forecast', 'alert')
+    g.add_edge('alert', END)
     return g.compile()
 
 
@@ -40,8 +44,11 @@ def main():
         'is_daily_run': now.hour == CFG['report_hour_utc'] or not state.get('last_report_time'),
         'alerts': [], 'new_alerts': [], 'new_alert': False, 'drift_events': [], 'report': None,
     })
-    final = build().invoke(state)
-    persist.save_state(final)
+    try:
+        final = build().invoke(state)
+        persist.save_state(final)
+    finally:
+        flush_calls()          # always write the LLM call log, even if an agent failed
     log.info('run %s finished', state['run_id'])
 
 
