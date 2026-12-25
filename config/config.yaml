@@ -19,6 +19,15 @@ store:
   drift_metrics: drift_metrics
   alerts: alerts
   reports: weather_reports
+  promotion: promotion_log
+  scores: model_scores
 llm:
   primary: openai/gpt-oss-120b
   secondary: openai/gpt-oss-20b
+drift:
+  psi_threshold: 0.25
+  model_ratio_threshold: 1.5
+  min_pairs: 24
+  cooldown_hours: 24
+  window_hours: 168
+  error_window_hours: 72
