@@ -1,0 +1,4 @@
+line-length = 120
+
+[lint]
+ignore = ["E741", "BLE001", "S110", "UP031", "PLR0124", "RUF059"]
