@@ -63,7 +63,7 @@ def run(trigger='daily'):
         promo.append(rec)
         val_rmse[t] = float(ref)
         log.info('%s: %s -> %s', t, best, rec['decision'])
-    registry.save_reference(train, feats, val_rmse)
+    registry.save_reference(df.tail(24 * 90), feats, val_rmse)
     hio.log_rows(CFG['store']['promotion'], promo)
     pd.DataFrame(promo).to_csv(ROOT / 'reports' / 'promotion_log.csv', index=False)
 
