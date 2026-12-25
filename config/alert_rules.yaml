@@ -1,0 +1,12 @@
+rules:
+  - {id: aqi, metric: aqi, direction: above, levels: {advisory: 101, warning: 151, severe: 201}}
+  - {id: heat, metric: temperature, direction: above, levels: {advisory: 35, warning: 40, severe: 45}}
+  - {id: cold, metric: temperature, direction: below, levels: {advisory: 2, warning: 0, severe: -5}}
+  - {id: rain_chance, metric: rain_prob, direction: above, levels: {advisory: 0.7}}
+  - {id: heavy_rain, metric: precip, direction: above, levels: {warning: 7.6, severe: 30}}
+  - {id: dry_air, metric: humidity, direction: below, levels: {advisory: 20}}
+  - {id: uv, metric: uv, direction: above, levels: {advisory: 6, warning: 8, severe: 11}}
+  - {id: wind, metric: wind_speed, direction: above, levels: {advisory: 40, warning: 60, severe: 90}}
+humid_heat:
+  warning: [90, 32]
+  severe: [95, 38]
