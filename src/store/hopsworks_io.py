@@ -1,6 +1,6 @@
 import logging
 import time
-
+import uuid
 import hopsworks
 import pandas as pd
 
@@ -56,11 +56,19 @@ def upsert(name, df, pk=None, event_time='timestamp', wait=True, version=1, retr
     raise last_exc          # fail loudly so a failed write is never mistaken for success
 
 
-def read(name, version=1):
+def read(name, version=1, tries=3):
     fg = fs().get_feature_group(name, version=version)
     if fg is None:
         raise RuntimeError(f'feature group {name} v{version} does not exist yet')
-    return fg.read()
+    last = None
+    for attempt in range(tries):
+        try:
+            return fg.read()
+        except Exception as e:
+            last = e
+            log.warning('read of %s failed (%s), retry %d/%d', name, str(e)[:120], attempt + 1, tries)
+            time.sleep(20 * (attempt + 1))
+    raise last
 
 
 def read_or_empty(name, version=1):
@@ -69,3 +77,10 @@ def read_or_empty(name, version=1):
     except Exception as e:
         log.warning('could not read %s: %s', name, e)
         return pd.DataFrame()
+def log_rows(name, rows, wait=False):
+    if not rows:
+        return
+    df = pd.DataFrame(rows)
+    df['ts'] = pd.Timestamp.now(tz='UTC') if 'ts' not in df else pd.to_datetime(df['ts'], utc=True)
+    df['rec_id'] = [uuid.uuid4().hex for _ in range(len(df))]
+    upsert(name, df, pk=['rec_id'], event_time='ts', wait=wait)
