@@ -1,7 +1,7 @@
 from src.pipeline.columns import TARGETS
 from src.training.data import kind
 from src.training.metrics import circular_errors, scores, to_angle
-from src.training.models import NAMES, make, predict, tune_lgbm
+from src.training.models import BASE_OF, NAMES, make, predict, tune_lgbm
 
 
 def run_classical(train, val, test, feats, names=NAMES, tune=False):
@@ -10,11 +10,13 @@ def run_classical(train, val, test, feats, names=NAMES, tune=False):
         k = kind(t)
         y_tr = train[f'target_{t}']
         for n in names:
+            if n.endswith('_res') and t not in BASE_OF:
+                continue
             if n == 'lgbm' and tune:
                 m, params = tune_lgbm(train[feats], y_tr, k)
                 print('best lgbm params for', t, params)
             else:
-                m = make(n, k).fit(train[feats], y_tr)
+                m = make(n, k, target=t).fit(train[feats], y_tr)
             fitted[(n, t)] = m
             for split_name, part in (('val', val), ('test', test)):
                 p = predict(m, part[feats], k)
