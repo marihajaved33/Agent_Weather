@@ -1,6 +1,6 @@
 import requests
 
-from src.config import LAT, LON, CFG, env
+from src.config import CFG, LAT, LON, env
 
 
 def check(name, fn):

@@ -1,4 +1,4 @@
-from typing import Optional, TypedDict
+from typing import TypedDict
 
 
 class AgentState(TypedDict, total=False):
@@ -13,5 +13,5 @@ class AgentState(TypedDict, total=False):
     new_alert: bool
     drift_events: list
     last_drift_train_time: str
-    report: Optional[dict]
+    report: dict | None
     last_report_time: str

@@ -11,10 +11,9 @@ from src.training.baseline import naive_rows
 from src.training.classical import run_classical, wind_rows
 from src.training.data import feature_cols, kind, labelled, load_dataset
 from src.training.lstm import lstm_features, lstm_rows, run_lstm
-from src.training.metrics import scores
-from src.training.models import NAMES, predict
+from src.training.models import NAMES
 from src.training.split import time_split
-from src.training.statistical import SERIES, sarimax_scores
+from src.training.statistical import sarimax_scores
 
 log = logging.getLogger('train')
 
