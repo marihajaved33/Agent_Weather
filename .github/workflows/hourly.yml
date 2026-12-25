@@ -1,4 +1,4 @@
-name: hourly-ingest
+name: hourly-pipeline
 on:
   schedule:
     - cron: '0 * * * *'
@@ -6,10 +6,14 @@ on:
 concurrency:
   group: hourly
   cancel-in-progress: false
+permissions:
+  contents: read
+  issues: write
+  actions: write
 jobs:
-  ingest:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,8 +22,22 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-pipeline.txt
       - run: pip install -r requirements-pipeline.txt
-      - name: Run hourly ingestion
-        run: python -m src.pipeline.hourly_ingest
+      - name: Ingest
+        shell: bash
+        run: python -m src.pipeline.hourly_ingest 2>&1 | tee ingest.log
         env:
           HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
           AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
+      - name: Agents
+        shell: bash
+        run: python -m src.agents.graph 2>&1 | tee agents.log
+        env:
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep logs when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: '*.log'
