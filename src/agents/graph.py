@@ -10,6 +10,7 @@ from src.agents.state import AgentState
 from src.config import CFG
 from src.agents.alert import alert_node
 from src.agents.llm import flush_calls
+from src.agents.report import report_node
 
 log = logging.getLogger('graph')
 
@@ -24,15 +25,22 @@ def safe(fn):
             return {}
     wrapped.__name__ = fn.__name__
     return wrapped
+from src.agents.report import report_node
+
+
+def route(state):
+    return 'report' if (state.get('new_alert') or state.get('is_daily_run')) else 'skip'
 
 
 def build():
     g = StateGraph(AgentState)
     g.add_node('forecast', safe(forecast_node))
     g.add_node('alert', safe(alert_node))
+    g.add_node('report', safe(report_node))
     g.add_edge(START, 'forecast')
     g.add_edge('forecast', 'alert')
-    g.add_edge('alert', END)
+    g.add_conditional_edges('alert', route, {'report': 'report', 'skip': END})
+    g.add_edge('report', END)
     return g.compile()
 
 
@@ -48,7 +56,7 @@ def main():
         final = build().invoke(state)
         persist.save_state(final)
     finally:
-        flush_calls()          # always write the LLM call log, even if an agent failed
+        flush_calls()         
     log.info('run %s finished', state['run_id'])
 
 
