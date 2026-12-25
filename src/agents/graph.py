@@ -11,6 +11,7 @@ from src.config import CFG
 from src.agents.alert import alert_node
 from src.agents.llm import flush_calls
 from src.agents.report import report_node
+from src.agents.drift import drift_node
 
 log = logging.getLogger('graph')
 
@@ -36,10 +37,12 @@ def build():
     g = StateGraph(AgentState)
     g.add_node('forecast', safe(forecast_node))
     g.add_node('alert', safe(alert_node))
+    g.add_node('drift', safe(drift_node))
     g.add_node('report', safe(report_node))
     g.add_edge(START, 'forecast')
     g.add_edge('forecast', 'alert')
-    g.add_conditional_edges('alert', route, {'report': 'report', 'skip': END})
+    g.add_edge('alert', 'drift')
+    g.add_conditional_edges('drift', route, {'report': 'report', 'skip': END})
     g.add_edge('report', END)
     return g.compile()
 
