@@ -1,9 +1,9 @@
 import logging
+import warnings
 
 import pandas as pd
-from statsmodels.tsa.statespace.sarimax import SARIMAX
-import warnings
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
+from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 warnings.filterwarnings('ignore', category=ConvergenceWarning)
 from src.training.metrics import scores

@@ -11,10 +11,9 @@ from src.training.baseline import naive_rows
 from src.training.classical import run_classical, wind_rows
 from src.training.data import feature_cols, kind, labelled, load_dataset
 from src.training.lstm import lstm_features, lstm_rows, run_lstm
-from src.training.metrics import scores
-from src.training.models import NAMES, predict
+from src.training.models import NAMES
 from src.training.split import time_split
-from src.training.statistical import SERIES, sarimax_scores
+from src.training.statistical import sarimax_scores
 
 log = logging.getLogger('train')
 
@@ -63,7 +62,7 @@ def run(trigger='daily'):
         promo.append(rec)
         val_rmse[t] = float(ref)
         log.info('%s: %s -> %s', t, best, rec['decision'])
-    registry.save_reference(train, feats, val_rmse)
+        registry.save_reference(df.tail(24 * 90), feats, val_rmse)
     hio.log_rows(CFG['store']['promotion'], promo)
     pd.DataFrame(promo).to_csv(ROOT / 'reports' / 'promotion_log.csv', index=False)
 

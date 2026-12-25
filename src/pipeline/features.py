@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.pipeline.columns import BASE, KEY
+from src.pipeline.columns import KEY
 
 LAGS = [1, 3, 6, 12, 24, 48]
 WINDOWS = [3, 6, 12, 24]
