@@ -3,7 +3,7 @@ from scipy.stats import ks_2samp
 
 
 def psi(ref, live, bins=10):
-    '''Population Stability Index. Rule of thumb: under 0.1 stable, 0.1-0.25 moderate, above 0.25 major shift.'''
+    """Population Stability Index. Rule of thumb: under 0.1 stable, 0.1-0.25 moderate, above 0.25 major shift."""
     ref, live = np.asarray(ref, float), np.asarray(live, float)
     edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1)))
     if len(edges) < 3:
