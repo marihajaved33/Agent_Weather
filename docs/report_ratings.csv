@@ -1,0 +1,11 @@
+scenario,source,headline,coverage,numbers_correct,readable,useful,comment,rated_by
+calm day,llm,Mild temperatures and low rain chance in Lahore,1.0,1,1,1,"Report is clear, matches facts, and advice is appropriate",automatic: rule checks + LLM reviewer
+severe smog,llm,"Lahore faces chilly, hazy conditions with low rain chance",1.0,1,1,1,Clear and appropriate,automatic: rule checks + LLM reviewer
+heatwave,llm,Scorching heat and high UV index dominate Lahore’s 24‑hour forecast,1.0,1,1,1,Clear and relevant,automatic: rule checks + LLM reviewer
+heavy rain,llm,Heavy Rain Expected in Lahore Tonight,1.0,1,1,1,"Clear, news-style report; advice matches heavy rain risk",automatic: rule checks + LLM reviewer
+strong wind,llm,Lahore sees mild temperatures with breezy conditions,1.0,1,1,1,Clear and relevant advice.,automatic: rule checks + LLM reviewer
+freezing,llm,Cold warning for Lahore as temperature drops to -1°C,0.83,1,1,1,Clear and relevant cold warning.,automatic: rule checks + LLM reviewer
+humid heat,template,Lahore: 36 C and AQI 110 expected tomorrow,1.0,1,1,1,Readable and useful,automatic: rule checks + LLM reviewer
+very dry,llm,Lahore Weather Forecast – 26 Dec 2026,0.83,1,1,1,Clear and appropriate,automatic: rule checks + LLM reviewer
+mixed hazards,template,Lahore: 30 C and AQI 160 expected tomorrow,1.0,1,1,1,Readable and advice aligns with hazards,automatic: rule checks + LLM reviewer
+mild night,llm,"Lahore Forecast: Mild, Dry Conditions Ahead",1.0,1,1,1,Clear and appropriate,automatic: rule checks + LLM reviewer

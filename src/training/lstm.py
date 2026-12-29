@@ -19,15 +19,15 @@ class Net(nn.Module):
 
 
 def lstm_features(feats):
-    '''The 48h window already carries history, so drop lag, rolling and diff columns.'''
-    bad = ('_lag_', '_roll_', '_diff_', 'lag_', 'roll_', 'diff_')
+    """The 48h window already carries history, so drop lag, rolling and diff columns."""
+    bad = ("_lag_", "_roll_", "_diff_", "lag_", "roll_", "diff_")
     return [c for c in feats if not any(k in c for k in bad)]
 
 
 def run_lstm(df, train, val, test, feats, win=48, epochs=30, hidden=64, seed=42, patience=4):
     torch.manual_seed(seed)
     np.random.seed(seed)
-    tcols = [f'target_{t}' for t in TARGETS]
+    tcols = [f"target_{t}" for t in TARGETS]
     X, Y = df[feats].to_numpy(float), df[tcols].to_numpy(float)
 
     tr = df.index.get_indexer(train.index)
@@ -36,13 +36,13 @@ def run_lstm(df, train, val, test, feats, win=48, epochs=30, hidden=64, seed=42,
     X = np.nan_to_num((X - mu) / sd)
 
     ymu, ysd = np.nanmean(Y[tr], 0), np.nanstd(Y[tr], 0) + 1e-6
-    Yn = np.nan_to_num((Y - ymu) / ysd).astype('float32')
+    Yn = np.nan_to_num((Y - ymu) / ysd).astype("float32")
     ymask = ~np.isnan(Y)
 
     idx = np.arange(win - 1, len(X))
-    xt = torch.tensor(np.stack([X[i - win + 1:i + 1] for i in idx]).astype('float32'))
+    xt = torch.tensor(np.stack([X[i - win + 1 : i + 1] for i in idx]).astype("float32"))
     yt = torch.tensor(Yn[idx])
-    ym = torch.tensor(ymask[idx].astype('float32'))
+    ym = torch.tensor(ymask[idx].astype("float32"))
     pos = {int(i): k for k, i in enumerate(idx)}
 
     def sel(part):
@@ -58,12 +58,12 @@ def run_lstm(df, train, val, test, feats, win=48, epochs=30, hidden=64, seed=42,
         denom = mask_t.sum().clamp_min(1.0)
         return diff.sum() / denom
 
-    best, bad, best_state = float('inf'), 0, None
+    best, bad, best_state = float("inf"), 0, None
     for _ in range(epochs):
         net.train()
         perm = np.random.permutation(s_tr)
         for b in range(0, len(perm), 128):
-            ids = perm[b:b + 128]
+            ids = perm[b : b + 128]
             opt.zero_grad()
             loss = masked_mse(net(xt[ids]), yt[ids], ym[ids])
             if torch.isfinite(loss):
@@ -88,43 +88,47 @@ def run_lstm(df, train, val, test, feats, win=48, epochs=30, hidden=64, seed=42,
 
     test_idx = df.index[idx[s_te]]
     pack = {
-        'state': best_state,
-        'mu': mu,
-        'sd': sd,
-        'ymu': ymu,
-        'ysd': ysd,
-        'win': win,
-        'hidden': hidden,
-        'test_index': test_idx,
+        "state": best_state,
+        "mu": mu,
+        "sd": sd,
+        "ymu": ymu,
+        "ysd": ysd,
+        "win": win,
+        "hidden": hidden,
+        "test_index": test_idx,
     }
     return pred, pack
 
 
 def lstm_rows(pred, test):
-    test_idx = getattr(test, '_lstm_test_index', None)
+    test_idx = getattr(test, "_lstm_test_index", None)
     if test_idx is not None:
         tdf = test.loc[test_idx]
     elif len(pred) != len(test):
-        tdf = test.iloc[-len(pred):]
+        tdf = test.iloc[-len(pred) :]
     else:
         tdf = test
 
     rows = []
     for j, t in enumerate(TARGETS):
         p = pred[:, j]
-        p = np.clip(p, 0, 1) if t == 'rain' else (np.clip(p, 0, None) if t == 'precip' else p)
-        rows.append({
-            'model': 'lstm',
-            'split': 'test',
-            'target': t,
-            **scores(tdf[f'target_{t}'], p, kind(t)),
-        })
-    s, c = pred[:, TARGETS.index('wind_dir_sin')], pred[:, TARGETS.index('wind_dir_cos')]
-    truth = to_angle(tdf['target_wind_dir_sin'], tdf['target_wind_dir_cos'])
-    rows.append({
-        'model': 'lstm',
-        'split': 'test',
-        'target': 'wind_dir_deg',
-        **circular_errors(truth, to_angle(s, c)),
-    })
+        p = np.clip(p, 0, 1) if t == "rain" else (np.clip(p, 0, None) if t == "precip" else p)
+        rows.append(
+            {
+                "model": "lstm",
+                "split": "test",
+                "target": t,
+                **scores(tdf[f"target_{t}"], p, kind(t)),
+            }
+        )
+    s, c = pred[:, TARGETS.index("wind_dir_sin")], pred[:, TARGETS.index("wind_dir_cos")]
+    truth = to_angle(tdf["target_wind_dir_sin"], tdf["target_wind_dir_cos"])
+    rows.append(
+        {
+            "model": "lstm",
+            "split": "test",
+            "target": "wind_dir_deg",
+            **circular_errors(truth, to_angle(s, c)),
+        }
+    )
     return rows
