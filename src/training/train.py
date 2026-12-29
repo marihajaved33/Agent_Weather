@@ -78,14 +78,14 @@ def run(trigger="daily"):
         rec, ref = registry.maybe_promote(t, best, fitted[(best, t)], feats, val, k, trigger=trigger)
         promo.append(rec)
         val_rmse[t] = float(ref)
-        log.info("%s: %s -> %s", t, best, rec["decision"])
-    registry.save_reference(train, feats, val_rmse)
-    hio.log_rows(CFG["store"]["promotion"], promo)
-    pd.DataFrame(promo).to_csv(ROOT / "reports" / "promotion_log.csv", index=False)
+        log.info('%s: %s -> %s', t, best, rec['decision'])
+    registry.save_reference(df.tail(24 * 90), feats, val_rmse)
+    hio.log_rows(CFG['store']['promotion'], promo)
+    pd.DataFrame(promo).to_csv(ROOT / 'reports' / 'promotion_log.csv', index=False)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--trigger", default="manual", choices=["manual", "daily", "drift"])
+    ap.add_argument('--trigger', default='manual', choices=['manual', 'daily', 'drift'])
     run(ap.parse_args().trigger)

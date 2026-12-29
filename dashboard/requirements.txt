@@ -1,0 +1,5 @@
+streamlit>=1.35
+pandas>=2.1
+pyarrow>=14
+hopsworks
+python-dotenv>=1.0
