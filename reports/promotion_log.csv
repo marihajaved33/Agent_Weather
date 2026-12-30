@@ -1,10 +1,10 @@
 metric,candidate,new_val_rmse,current_val_rmse,decision,trigger_type
-aqi,rf,19.056445498472932,19.056445498472932,kept current v2,daily
-temperature,lgbm_res,1.5676853984403007,1.5676853984403007,kept current v2,daily
-precip,lgbm,0.436991980316942,0.436991980316942,kept current v2,daily
-humidity,rf,6.855188934476985,6.855188934476985,kept current v2,daily
-uv,rf_res,0.3649703250131462,0.3682505921792928,kept current v2,daily
-wind_speed,ridge_res,2.769894030991031,2.783596653808387,kept current v1,daily
-wind_dir_sin,ridge_res,0.680928598020453,0.680928598020453,kept current v2,daily
-wind_dir_cos,rf_res,0.6005782302269652,0.6064194422452102,kept current v1,daily
-rain,lgbm,0.2625990464547976,0.25468504903849654,kept current v1,daily
+aqi,lgbm,22.992118397720255,8.74730930876095,kept current v2,daily
+temperature,ridge,2.4675733690976935,0.7430906602377646,kept current v2,daily
+precip,rf,0.5049319486870077,0.31237844116433977,kept current v3,daily
+humidity,ridge_res,11.778682827864774,5.123518373373841,kept current v2,daily
+uv,ridge_res,0.5707867610952286,0.23667172838118405,kept current v2,daily
+wind_speed,ridge,3.6235527239790946,1.8413491385076863,kept current v2,daily
+wind_dir_sin,lgbm,0.6761426216599721,0.639859918138408,kept current v2,daily
+wind_dir_cos,rf_res,0.6036214507854462,0.3174490793475336,kept current v2,daily
+rain,lgbm,0.23990413772718072,0.007010428611472346,kept current v1,daily
