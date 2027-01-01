@@ -75,7 +75,7 @@ def run(trigger="daily"):
         k = kind(t)
         v = results[(results["split"] == "val") & (results["target"] == t) & results["model"].isin(NAMES)]
         best = v.sort_values("rmse").iloc[0]["model"]
-        rec, ref = registry.maybe_promote(t, best, fitted[(best, t)], feats, val, k, trigger=trigger)
+        rec, ref = registry.maybe_promote(t, best, fitted[(best, t)], feats, val, k, trigger=trigger, force=(trigger == 'manual'))
         promo.append(rec)
         val_rmse[t] = float(ref)
         log.info('%s: %s -> %s', t, best, rec['decision'])
