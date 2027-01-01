@@ -52,7 +52,7 @@ def save(name, model, meta, metrics):
     return m
 
 
-def maybe_promote(target, family, model, feats, val, kind, margin=0.01, trigger="daily"):
+def maybe_promote(target, family, model, feats, val, kind, margin=0.01, trigger="daily", force=False):
     """Returns (log_record, reference_rmse). Promotes only if clearly better on the same validation window."""
     name = f"aw_{target}"
     y = val[f"target_{target}"]
@@ -62,6 +62,8 @@ def maybe_promote(target, family, model, feats, val, kind, margin=0.01, trigger=
         old, meta, ver = load(name)
         cur_rmse = scores(y, predict(old, val[meta["features"]], meta["kind"]), meta["kind"])["rmse"]
         decision = f"promoted (replaced v{ver})" if new_rmse < cur_rmse * (1 - margin) else f"kept current v{ver}"
+    if force and not decision.startswith('promoted'):
+        decision = 'promoted (forced full retrain; ' + decision + ')'
     promoted = decision.startswith("promoted")
     if promoted:
         save(name, model, {"features": feats, "kind": kind, "family": family, "val_rmse": new_rmse}, {"rmse": new_rmse})
